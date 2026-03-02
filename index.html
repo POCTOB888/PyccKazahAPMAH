@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка #3752895 - Статус вывода средств</title>
+    <style>
+        :root {
+            --color-bg-primary: #000000;
+            --color-bg-secondary: #0a0a0a;
+            --color-bg-accent: #141414;
+            --color-bg-card: #0f0f0f;
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #a1a1a1;
+            --color-accent: #00d4ff;
+            --color-accent-secondary: #00ff88;
+            --color-success: #00ff88;
+            --color-warning: #ffb800;
+            --color-danger: #ff3b3b;
+            --color-purple: #b084ff;
+            --color-blue: #0080ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+            background: #000000;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 212, 255, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(176, 132, 255, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 255, 136, 0.1) 0px, transparent 50%);
+            color: var(--color-text-primary);
+            padding: 16px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(0deg, rgba(0, 212, 255, 0.03) 0px, transparent 1px, transparent 2px),
+                repeating-linear-gradient(90deg, rgba(0, 212, 255, 0.03) 0px, transparent 1px, transparent 2px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            margin-bottom: 24px;
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+            animation: scanLine 3s linear infinite;
+        }
+
+        .header h1 {
+            font-size: 13px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .request-id {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            letter-spacing: 2px;
+            animation: glow-text 2s ease-in-out infinite;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .status-card {
+            background: var(--color-bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.08), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .status-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .status-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .icon-active {
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-secondary));
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .icon-active::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-secondary));
+            opacity: 0.3;
+            filter: blur(8px);
+            z-index: -1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .icon-warning {
+            background: linear-gradient(135deg, #ffb800, #ff8800);
+            box-shadow: 0 0 30px rgba(255, 184, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 184, 0, 0.3);
+        }
+
+        .status-text {
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .status-subtitle {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent-secondary), var(--color-accent));
+            border-radius: 10px;
+            animation: progress 2s ease-out forwards;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px;
+            border-radius: 8px;
+            animation: fadeIn 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .courier-card {
+            background: var(--color-bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            animation: glow-border 2s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0, 212, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .courier-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            animation: shimmer 4s infinite;
+        }
+
+        .courier-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .courier-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-right: 16px;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .courier-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-purple));
+            opacity: 0.3;
+            filter: blur(10px);
+            z-index: -1;
+        }
+
+        .courier-info h3 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .courier-status {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: var(--color-success);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--color-success);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: blink 1.5s infinite;
+        }
+
+        .alert-box {
+            background: rgba(255, 184, 0, 0.05);
+            border-left: 3px solid var(--color-warning);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            animation: slideIn 0.8s ease-out;
+            border: 1px solid rgba(255, 184, 0, 0.2);
+            border-left-width: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, var(--color-warning), transparent);
+            animation: scanVertical 2s linear infinite;
+        }
+
+        .alert-title {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--color-warning);
+        }
+
+        .alert-icon {
+            margin-right: 8px;
+            font-size: 20px;
+            animation: shake 3s infinite;
+        }
+
+        .alert-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--color-text-secondary);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+            margin-top: 24px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--color-bg-accent);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.6s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.8s; }
+        .timeline-item:nth-child(5) { animation-delay: 1s; }
+
+        .timeline-dot {
+            position: absolute;
+            left: -28px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid var(--color-bg-primary);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+        }
+
+        .timeline-dot.active {
+            background: var(--color-accent);
+            animation: pulse-glow 2s infinite;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .timeline-dot.completed {
+            background: var(--color-success);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.8);
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .timeline-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-secondary));
+            border: none;
+            border-radius: 8px;
+            color: #000000;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeIn 1.2s ease-out;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .action-button:hover::before {
+            left: 100%;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 212, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .action-button:active {
+            transform: translateY(0);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-accent-secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .flag {
+            display: inline-block;
+            margin: 0 4px;
+            font-size: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes shimmer {
+            to {
+                left: 100%;
+            }
+        }
+
+        @keyframes glow-border {
+            0%, 100% {
+                border-color: rgba(0, 212, 255, 0.3);
+                box-shadow: 0 4px 24px rgba(0, 212, 255, 0.2);
+            }
+            50% {
+                border-color: rgba(0, 212, 255, 0.6);
+                box-shadow: 0 4px 32px rgba(0, 212, 255, 0.4);
+            }
+        }
+
+        @keyframes glow-text {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes scanLine {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes scanVertical {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+            }
+            50% {
+                transform: scale(1.2);
+                box-shadow: 0 0 30px rgba(0, 212, 255, 1);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px) rotate(-5deg);
+            }
+            75% {
+                transform: translateX(5px) rotate(5deg);
+            }
+        }
+
+        @keyframes progress {
+            from {
+                width: 0%;
+            }
+            to {
+                width: 78%;
+            }
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(0, 255, 136, 0.1);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin-top: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .security-badge::before {
+            content: '🔒';
+            margin-right: 8px;
+        }
+
+        .verification-stamp {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--color-accent-secondary), var(--color-accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transform: rotate(-12deg);
+            animation: stamp 0.5s ease-out 1.5s backwards;
+            box-shadow: 0 8px 24px rgba(0, 255, 136, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes stamp {
+            0% {
+                transform: scale(0) rotate(-15deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(-15deg);
+            }
+            100% {
+                transform: scale(1) rotate(-15deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Система отслеживания заявок</h1>
+            <div class="request-id">#3752895</div>
+        </div>
+
+        <div class="status-card">
+            <div class="verification-stamp">✓</div>
+            <div class="status-header">
+                <div class="status-icon icon-active">⚡</div>
+                <div class="status-text">
+                    <div class="status-title">В обработке</div>
+                    <div class="status-subtitle">Активная работа по заявке</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Шлюз</div>
+                    <div class="info-value">#3752895</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Статус</div>
+                    <div class="info-value">78%</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Маршрут</div>
+                    <div class="info-value"><span class="flag">🇰🇿</span>→<span class="flag">🇷🇺</span></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Приоритет</div>
+                    <div class="info-value">VIP</div>
+                </div>
+            </div>
+            <div class="security-badge">Защищенное соединение</div>
+        </div>
+
+        <div class="courier-card">
+            <div class="courier-header">
+                <div class="courier-avatar">👨‍💼</div>
+                <div class="courier-info">
+                    <h3>Арман Нурсултанов</h3>
+                    <div class="courier-status">
+                        <span class="status-dot"></span>
+                        Активен • Казахстан <span class="flag">🇰🇿</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">
+                        Специалист по трансграничным операциям
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">247</div>
+                    <div class="stat-label">Заявок</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">99.2%</div>
+                    <div class="stat-label">Успешно</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">4.9★</div>
+                    <div class="stat-label">Рейтинг</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert-box">
+            <div class="alert-title">
+                <span class="alert-icon">⚠️</span>
+                Особые условия обработки
+            </div>
+            <div class="alert-text">
+                Из-за текущих санкционных ограничений используется альтернативный маршрут через партнерскую сеть в Казахстане. Арман координирует безопасную доставку через проверенные каналы. Дополнительное время обработки: 2-4 рабочих дня для обеспечения максимальной надежности.
+            </div>
+        </div>
+
+        <div class="status-card">
+            <h3 style="margin-bottom: 16px;">📋 Хронология обработки</h3>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot completed"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">02.03.2026, 09:15</div>
+                        <div class="timeline-text">✓ Заявка принята в систему</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot completed"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">02.03.2026, 10:42</div>
+                        <div class="timeline-text">✓ Верификация данных пройдена</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot completed"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">02.03.2026, 12:18</div>
+                        <div class="timeline-text">✓ Арман принял заявку в работу</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot active"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">02.03.2026, 15:33</div>
+                        <div class="timeline-text">⚡ Координация с партнерской сетью (КZ)</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">Ожидается 04.03.2026</div>
+                        <div class="timeline-text">⏳ Финальная обработка и передача</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <h3 style="margin-bottom: 12px;">🔐 Гарантии безопасности</h3>
+            <div style="font-size: 14px; line-height: 1.6; color: var(--color-text-secondary);">
+                <p style="margin-bottom: 8px;">• Шифрование данных на всех этапах</p>
+                <p style="margin-bottom: 8px;">• Верифицированный курьер с подтвержденной репутацией</p>
+                <p style="margin-bottom: 8px;">• Использование легальных партнерских каналов</p>
+                <p style="margin-bottom: 8px;">• Полное соблюдение международных стандартов</p>
+                <p>• Страхование операции на полную сумму</p>
+            </div>
+        </div>
+
+        <button class="action-button" onclick="showNotification()">
+            💬 Связаться с курьером Арманом
+        </button>
+
+        <div id="notification" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--color-success); color: white; padding: 16px 24px; border-radius: 12px; display: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); z-index: 1000; animation: slideDown 0.5s ease-out;">
+            <div style="display: flex; align-items: center;">
+                <span style="margin-right: 8px; font-size: 20px;">✓</span>
+                <span>Запрос отправлен! Арман свяжется в течение 15 минут</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.5s ease-out';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = 'slideDown 0.5s ease-out';
+                }, 500);
+            }, 3000);
+        }
+
+        // Случайные обновления статистики для эффекта активности
+        setInterval(() => {
+            const progressFill = document.querySelector('.progress-fill');
+            const currentWidth = parseInt(progressFill.style.width) || 78;
+            if (currentWidth < 85) {
+                progressFill.style.width = (currentWidth + Math.random() * 2) + '%';
+            }
+        }, 5000);
+
+        // Анимация "онлайн" статуса курьера
+        setInterval(() => {
+            const statusDot = document.querySelector('.status-dot');
+            statusDot.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                statusDot.style.transform = 'scale(1)';
+            }, 300);
+        }, 3000);
+    </script>
+</body>
+</html>
+
